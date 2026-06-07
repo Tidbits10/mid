@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Verification Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-2xl mx-auto bg-white p-8 rounded shadow-md text-center">
+        <h1 class="text-3xl font-bold text-red-800 mb-2">QR Document Verifier</h1>
+        <p class="text-gray-600 mb-6">Scan the student's document to verify authenticity.</p>
+
+        <div id="reader" class="w-full mb-6 mx-auto border-4 border-gray-300 rounded" style="max-width: 500px;"></div>
+
+        <div id="result-box" class="hidden p-6 rounded text-left">
+            <h2 id="result-title" class="text-2xl font-bold mb-2"></h2>
+            <p id="result-text" class="text-lg"></p>
+        </div>
+
+        <a href="/admin" class="mt-8 inline-block text-blue-600 hover:underline">Back to Admin Dashboard</a>
+    </div>
+
+    <script>
+        function onScanSuccess(decodedText, decodedResult) {
+            // Stop scanning once we find a code
+            html5QrcodeScanner.clear();
+
+            // Send the scanned text to our backend API
+            fetch('/api/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ qr_text: decodedText })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultBox = document.getElementById('result-box');
+                const resultTitle = document.getElementById('result-title');
+                const resultText = document.getElementById('result-text');
+                
+                resultBox.classList.remove('hidden');
+                
+                if (data.success) {
+                    resultBox.className = 'p-6 rounded text-left bg-green-100 border-l-4 border-green-600';
+                    resultTitle.className = 'text-2xl font-bold mb-2 text-green-800';
+                    resultTitle.innerText = '✅ VERIFIED AUTHENTIC';
+                    resultText.innerHTML = `
+                        <strong>Student #:</strong> ${data.request.student_number} <br>
+                        <strong>Document Type:</strong> ${data.request.type} <br>
+                        <strong>Status:</strong> ${data.request.status}
+                    `;
+                } else {
+                    resultBox.className = 'p-6 rounded text-left bg-red-100 border-l-4 border-red-600';
+                    resultTitle.className = 'text-2xl font-bold mb-2 text-red-800';
+                    resultTitle.innerText = '❌ INVALID OR FORGED';
+                    resultText.innerText = data.message;
+                }
+            });
+        }
+
+        // Start the camera
+        let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+        html5QrcodeScanner.render(onScanSuccess);
+    </script>
+</body>
+</html>

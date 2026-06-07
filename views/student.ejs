@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Student Portal</h1>
+            <a href="/logout" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Logout</a>
+        </div>
+
+        <% if (notifications.length > 0) { %>
+            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-8 rounded shadow">
+                <p class="font-bold">🔔 Notification!</p>
+                <p>You have <strong><%= notifications.length %></strong> request(s) ready to claim. Please book an appointment below.</p>
+            </div>
+        <% } %>
+
+        <div class="grid grid-cols-2 gap-8 mb-8">
+            <div class="bg-white p-6 rounded shadow-md">
+                <h2 class="text-xl font-bold mb-4">Submit a Request</h2>
+                <form action="/student/request" method="POST">
+                    <select name="type" class="w-full mb-4 px-3 py-2 border rounded" required>
+                        <option value="Excuse Slip">Excuse Slip</option>
+                        <option value="ID Replacement">Lost ID Replacement</option>
+                        <option value="Off-Campus Pass">Off-Campus Authorization</option>
+                    </select>
+                    <textarea name="reason" placeholder="State your reason..." class="w-full mb-4 px-3 py-2 border rounded" required></textarea>
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded w-full">Submit Request</button>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded shadow-md">
+                <h2 class="text-xl font-bold mb-4">Book SSO Appointment</h2>
+                <form action="/student/appointment" method="POST">
+                    <input type="date" name="date" class="w-full mb-4 px-3 py-2 border rounded" required>
+                    <select name="time" class="w-full mb-4 px-3 py-2 border rounded" required>
+                        <option value="09:00 AM">09:00 AM</option>
+                        <option value="11:00 AM">11:00 AM</option>
+                        <option value="02:00 PM">02:00 PM</option>
+                    </select>
+                    <button type="submit" class="bg-red-800 text-white px-4 py-2 rounded w-full">Get Queue Number</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded shadow-md">
+                <h2 class="text-xl font-bold mb-4">My Requests</h2>
+                <ul>
+                    <% requests.forEach(function(req) { %>
+                        <li class="border-b py-4 flex justify-between items-center">
+                            <div><span class="font-bold"><%= req.type %></span></div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-1 rounded text-white text-xs font-bold <%= req.status === 'Ready to Claim' ? 'bg-purple-600' : (req.status === 'Approved' ? 'bg-green-500' : 'bg-yellow-500') %>">
+                                    <%= req.status %>
+                                </span>
+                                <% if (req.qr_image) { %> <img src="<%= req.qr_image %>" class="w-12 h-12 border"> <% } %>
+                            </div>
+                        </li>
+                    <% }); %>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded shadow-md border-t-4 border-red-800">
+                <h2 class="text-xl font-bold mb-4">My Queue Tickets</h2>
+                <ul>
+                    <% appointments.forEach(function(app) { %>
+                        <li class="border-b py-4 flex justify-between items-center">
+                            <div>
+                                <span class="text-2xl font-black text-red-800"><%= app.queue_number %></span><br>
+                                <span class="text-sm text-gray-500"><%= app.date %> at <%= app.time %></span>
+                            </div>
+                            <span class="px-3 py-1 rounded text-sm font-bold <%= app.status === 'Scheduled' ? 'bg-blue-100 text-blue-800' : 'bg-gray-200 text-gray-600' %>">
+                                <%= app.status %>
+                            </span>
+                        </li>
+                    <% }); %>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

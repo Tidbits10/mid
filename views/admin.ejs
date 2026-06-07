@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Staff Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">SSO Staff Processing Module</h1>
+            <div class="flex gap-4">
+                <a href="/admin/scanner" class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800 flex items-center gap-2">
+                    📷 Open QR Scanner
+                </a>
+                <a href="/logout" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Logout</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-4 mb-8">
+            <div class="bg-blue-100 border-l-4 border-blue-500 p-4 rounded shadow-sm">
+                <h3 class="text-blue-800 font-bold text-sm uppercase">Total Requests</h3>
+                <p class="text-3xl font-bold text-blue-900 mt-2"><%= stats.total %></p>
+            </div>
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded shadow-sm">
+                <h3 class="text-yellow-800 font-bold text-sm uppercase">Pending</h3>
+                <p class="text-3xl font-bold text-yellow-900 mt-2"><%= stats.pending %></p>
+            </div>
+            <div class="bg-purple-100 border-l-4 border-purple-500 p-4 rounded shadow-sm">
+                <h3 class="text-purple-800 font-bold text-sm uppercase">Ready to Claim</h3>
+                <p class="text-3xl font-bold text-purple-900 mt-2"><%= stats.ready %></p>
+            </div>
+            <div class="bg-red-100 border-l-4 border-red-500 p-4 rounded shadow-sm">
+                <h3 class="text-red-800 font-bold text-sm uppercase">Queue Waiting</h3>
+                <p class="text-3xl font-bold text-red-900 mt-2"><%= queue.filter(q => q.status === 'Scheduled').length %></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-8">
+            <div class="col-span-2 bg-white p-6 rounded shadow-md">
+                <h2 class="text-xl font-bold mb-4">Manage Requests</h2>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b bg-gray-50">
+                            <th class="py-2 px-2">Student #</th>
+                            <th class="py-2 px-2">Type</th>
+                            <th class="py-2 px-2">Status</th>
+                            <th class="py-2 px-2">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% requests.forEach(function(req) { %>
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="py-3 px-2 font-bold"><%= req.student_number %></td>
+                                <td class="py-3 px-2"><%= req.type %></td>
+                                <td class="py-3 px-2 text-sm font-bold <%= req.status === 'Ready to Claim' ? 'text-purple-600' : (req.status === 'Approved' ? 'text-green-600' : 'text-yellow-600') %>"><%= req.status %></td>
+                                <td class="py-3 px-2 flex gap-2">
+                                    <% if (req.status === 'Pending') { %>
+                                        <form action="/admin/approve/<%= req.id %>" method="POST">
+                                            <button class="bg-green-600 text-white px-2 py-1 rounded text-xs">Approve & QR</button>
+                                        </form>
+                                    <% } else if (req.status === 'Approved') { %>
+                                        <form action="/admin/claim/<%= req.id %>" method="POST">
+                                            <button class="bg-purple-600 text-white px-2 py-1 rounded text-xs">Notify: Ready</button>
+                                        </form>
+                                    <% } else { %>
+                                        <span class="text-gray-500 text-xs italic">Completed</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-white p-6 rounded shadow-md border-t-4 border-red-800">
+                <h2 class="text-xl font-bold mb-4">Today's Queue</h2>
+                <ul>
+                    <% queue.forEach(function(q) { %>
+                        <li class="border-b py-3 flex justify-between items-center">
+                            <div>
+                                <span class="font-black text-lg text-red-800"><%= q.queue_number %></span><br>
+                                <span class="text-xs text-gray-500"><%= q.student_number %> - <%= q.time %></span>
+                            </div>
+                            <% if (q.status === 'Scheduled') { %>
+                                <form action="/admin/serve-queue/<%= q.id %>" method="POST">
+                                    <button class="bg-blue-600 text-white px-3 py-1 rounded text-xs hover:bg-blue-700">Mark Served</button>
+                                </form>
+                            <% } else { %>
+                                <span class="text-gray-400 text-xs italic">Served</span>
+                            <% } %>
+                        </li>
+                    <% }); %>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
